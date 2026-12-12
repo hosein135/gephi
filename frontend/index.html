@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ISCAS'85 · Gephi</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">pkgs.gephi · ISCAS'85</p>
+          <h1>Integrated-circuit netlists</h1>
+        </div>
+        <div class="topbar-actions">
+          <p id="status" class="status">Loading circuits…</p>
+          <button id="theme" type="button" class="ghost">Dark mode</button>
+        </div>
+      </header>
+      <main class="layout">
+        <section class="ask">
+          <div class="ask-head">
+            <h2 id="title">ISCAS'85</h2>
+            <p id="blurb">
+              Eleven public combinational benchmarks used for test and logic synthesis. Pick a
+              circuit to draw its gates. Gephi opens the same graph.
+            </p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Circuit</th>
+                  <th>Block</th>
+                  <th>Gates</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="actions">
+            <button id="open-gephi" type="button" class="run">Open in Gephi</button>
+            <button id="open-catalog" type="button" class="ghost">Open catalog</button>
+            <span id="gephi-note" class="hint"></span>
+          </div>
+        </section>
+        <section class="stage">
+          <div class="graph-frame">
+            <canvas id="schematic"></canvas>
+            <p id="legend" class="legend">
+              <span><i class="swatch input"></i> Input</span>
+              <span><i class="swatch gate"></i> Gate</span>
+              <span><i class="swatch output"></i> Output</span>
+            </p>
+            <p id="hint" class="graph-hint">Drag to pan. Wheel to zoom.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>
