@@ -160,9 +160,18 @@ def write_gexf(path: Path, title: str, description: str, nodes: list[dict], wire
         "    </attributes>",
         "    <nodes>",
     ]
+    columns: dict[int, list[dict]] = {}
+    for node in nodes:
+        columns.setdefault(int(node["rank"]), []).append(node)
+    position: dict[str, tuple[float, float]] = {}
+    for rank, column in columns.items():
+        column.sort(key=lambda item: item["name"])
+        for index, node in enumerate(column):
+            position[node["name"]] = (float(rank * 140), float(index * 28))
     for node in nodes:
         label = node["name"] if not node["gate"] else f'{node["name"]} {node["gate"]}'
         red, green, blue = colors.get(node["kind"], (120, 113, 108))
+        x_pos, y_pos = position[node["name"]]
         lines.append(
             f'      <node id="{xml.escape(node["name"])}" label="{xml.escape(label)}">'
         )
@@ -172,6 +181,7 @@ def write_gexf(path: Path, title: str, description: str, nodes: list[dict], wire
         lines.append(f'          <attvalue for="2" value="{int(node["rank"])}"/>')
         lines.append("        </attvalues>")
         lines.append(f'        <viz:color r="{red}" g="{green}" b="{blue}"/>')
+        lines.append(f'        <viz:position x="{x_pos:.1f}" y="{y_pos:.1f}" z="0.0"/>')
         lines.append("      </node>")
     lines.append("    </nodes>")
     lines.append("    <edges>")
@@ -267,13 +277,41 @@ def build() -> list[dict]:
                 "name": name,
                 "kind": "gate",
                 "gate": role,
-                "rank": summary["n_gates"],
+                "rank": 1,
             }
         )
         if role not in roles:
             roles.add(role)
             catalog_nodes.append({"name": role, "kind": "input", "gate": "", "rank": 0})
         catalog_wires.append((role, name))
+
+    connection.execute(
+        """
+        INSERT INTO circuits (name, role, function, source, n_inputs, n_outputs, n_gates, n_wires)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "iscas85-catalog",
+            "Catalog",
+            "Circuits grouped by the block they implement",
+            SOURCE,
+            len(roles),
+            0,
+            len(CATALOG),
+            len(catalog_wires),
+        ),
+    )
+    connection.executemany(
+        "INSERT INTO nodes (circuit, name, kind, gate, rank) VALUES (?, ?, ?, ?, ?)",
+        [
+            ("iscas85-catalog", node["name"], node["kind"], node["gate"], node["rank"])
+            for node in catalog_nodes
+        ],
+    )
+    connection.executemany(
+        "INSERT INTO wires (circuit, src, dst) VALUES (?, ?, ?)",
+        [("iscas85-catalog", src, dst) for src, dst in catalog_wires],
+    )
 
     connection.commit()
     connection.close()
@@ -300,6 +338,7 @@ def list_circuits() -> list[dict]:
         """
         SELECT name, role, function, source, n_inputs, n_outputs, n_gates, n_wires
         FROM circuits
+        WHERE name != 'iscas85-catalog'
         ORDER BY n_gates, name
         """
     ).fetchall()

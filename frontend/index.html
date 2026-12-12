@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ISCAS'85 · Gephi</title>
+    <title>ISCAS'85 circuits</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <div class="page">
       <header class="topbar">
         <div>
-          <p class="eyebrow">pkgs.gephi · ISCAS'85</p>
+          <p class="eyebrow">Gephi Lite · ISCAS'85</p>
           <h1>Integrated-circuit netlists</h1>
         </div>
         <div class="topbar-actions">
@@ -24,7 +24,7 @@
             <h2 id="title">ISCAS'85</h2>
             <p id="blurb">
               Eleven public combinational benchmarks used for test and logic synthesis. Pick a
-              circuit to draw its gates. Gephi opens the same graph.
+              circuit to open it in Gephi Lite.
             </p>
           </div>
           <div class="table-wrap">
@@ -40,20 +40,12 @@
             </table>
           </div>
           <div class="actions">
-            <button id="open-gephi" type="button" class="run">Open in Gephi</button>
-            <button id="open-catalog" type="button" class="ghost">Open catalog</button>
-            <span id="gephi-note" class="hint"></span>
+            <button id="open-catalog" type="button" class="ghost">Show catalog</button>
           </div>
         </section>
         <section class="stage">
           <div class="graph-frame">
-            <canvas id="schematic"></canvas>
-            <p id="legend" class="legend">
-              <span><i class="swatch input"></i> Input</span>
-              <span><i class="swatch gate"></i> Gate</span>
-              <span><i class="swatch output"></i> Output</span>
-            </p>
-            <p id="hint" class="graph-hint">Drag to pan. Wheel to zoom.</p>
+            <iframe id="lite" title="Gephi Lite" allow="fullscreen"></iframe>
           </div>
         </section>
       </main>

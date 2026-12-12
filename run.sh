@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# ISCAS'85 netlists in SQLite, drawn in the browser and in Gephi (pkgs.gephi).
+# ISCAS'85 netlists in SQLite, drawn in the browser.
 #
-#   ./run.sh                 # build the database, page on :3020, Gephi if a display exists
+#   ./run.sh                 # build the database, page on :3020
 #   ./run.sh --prep-only     # Nix env and the database only
-#   ./run.sh --gephi c432    # open that circuit's GEXF in Gephi
 #   ./run.sh --force-setup   # rebuild the cached Nix env
 set -euo pipefail
 
@@ -34,9 +33,7 @@ NIX_INSTALL_URL="https://releases.nixos.org/nix/nix-${NIX_PIN_VERSION}/install"
 FORCE_SETUP=false
 PREP_ONLY=false
 DO_LAUNCH=false
-GEPHI_ONLY=""
 SERVER_PID=""
-GEPHI_PID=""
 PORT="${PORT:-3020}"
 CLEANING_UP=false
 INTERRUPTED=false
@@ -45,23 +42,18 @@ while [ "$#" -gt 0 ]; do
     case "$1" in
         --help|-h)
             cat <<'EOF'
-ISCAS'85 circuit explorer — Gephi from Nixpkgs plus a local netlist page.
+ISCAS'85 circuit explorer — a local netlist page.
 
-  ./run.sh                 database, page on :3020, Gephi when a display exists
+  ./run.sh                 database and page on :3020
   ./run.sh --prep-only     Nix env and the SQLite / GEXF database
-  ./run.sh --gephi c432    open that circuit in Gephi
   ./run.sh --force-setup   rebuild the cached Nix env
 
-Packages come from devops/.tack (nixpkgs 25.05): pkgs.gephi and python3.
+Packages come from devops/.tack (nixpkgs 25.05): python3.
 EOF
             exit 0 ;;
         --__launch)    DO_LAUNCH=true ;;
         --force-setup) FORCE_SETUP=true ;;
         --prep-only)   PREP_ONLY=true ;;
-        --gephi)
-            shift
-            GEPHI_ONLY="${1:-c17}"
-            ;;
         *)
             warn "Unknown argument: $1" ;;
     esac
@@ -116,10 +108,7 @@ enter_shell() {
     local extra=()
     [ "${FORCE_SETUP}" = true ] && extra+=(--force-setup)
     [ "${PREP_ONLY}" = true ] && extra+=(--prep-only)
-    if [ -n "${GEPHI_ONLY}" ]; then
-        extra+=(--gephi "${GEPHI_ONLY}")
-    fi
-    step "Opening the Nix shell (pkgs.gephi, python3) ..."
+    step "Opening the Nix shell (python3) ..."
     exec nix develop "${FLAKE_DIR}" --accept-flake-config --command \
         bash "${SCRIPT_DIR}/run.sh" --__launch "${extra[@]}"
 }
@@ -140,7 +129,6 @@ shutdown_stack() {
     CLEANING_UP=true
     trap - INT TERM EXIT
     stop_pid "${SERVER_PID}"
-    stop_pid "${GEPHI_PID}"
     info "Stopped."
     if [ "${INTERRUPTED}" = true ]; then
         exit 0
@@ -153,27 +141,6 @@ on_signal() {
     shutdown_stack
 }
 
-launch_gephi() {
-    local name="$1"
-    local gexf="${GEPHI_IC_GEXF:-${SCRIPT_DIR}/database/gexf}/${name}.gexf"
-    if [ ! -f "${gexf}" ]; then
-        error "Missing ${gexf}"
-        return 1
-    fi
-    if ! command -v gephi >/dev/null 2>&1; then
-        error "gephi is not on PATH. Run ./run.sh so the Nix shell provides pkgs.gephi."
-        return 1
-    fi
-    if [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
-        warn "No graphical session. The graph is ready for Gephi:"
-        warn "  gephi ${gexf}"
-        return 0
-    fi
-    step "Opening ${name} in Gephi ..."
-    gephi "${gexf}" >/dev/null 2>&1 &
-    GEPHI_PID=$!
-}
-
 enter_shell
 
 export GEPHI_IC_ROOT="${SCRIPT_DIR}"
@@ -181,17 +148,15 @@ export GEPHI_IC_PORT="${PORT}"
 step "Building the ISCAS'85 SQLite database and GEXF files ..."
 gephi-ic-load
 
-if [ -n "${GEPHI_ONLY}" ]; then
-    launch_gephi "${GEPHI_ONLY}"
-    wait "${GEPHI_PID:-}" 2>/dev/null || true
-    exit 0
-fi
-
 if [ "${PREP_ONLY}" = true ]; then
     info "Database: ${GEPHI_IC_DB}"
     info "GEXF:     ${GEPHI_IC_GEXF}"
     exit 0
 fi
+
+step "Preparing Gephi Lite ..."
+sanitize_shell_file "${SCRIPT_DIR}/scripts/build-gephi-lite.sh"
+bash "${SCRIPT_DIR}/scripts/build-gephi-lite.sh"
 
 trap on_signal INT TERM
 trap shutdown_stack EXIT
@@ -200,7 +165,6 @@ step "Page on http://127.0.0.1:${PORT}/"
 gephi-ic-serve &
 SERVER_PID=$!
 sleep 0.4
-launch_gephi "c17" || true
 info "Circuits: http://127.0.0.1:${PORT}/"
-info "Gephi file: ${GEPHI_IC_GEXF}/c17.gexf"
+info "GEXF: ${GEPHI_IC_GEXF}"
 wait "${SERVER_PID}"

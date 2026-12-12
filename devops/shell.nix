@@ -1,8 +1,9 @@
-# Dev shell. Gephi is pkgs.gephi. Python is the Nix interpreter, not the OS one.
+# Dev shell. Python is the Nix interpreter, not the OS one.
 {
   pkgs,
 }:
 let
+  nodejs = if pkgs ? nodejs_24 then pkgs.nodejs_24 else pkgs.nodejs;
   pythonBin = "${pkgs.python3}/bin/python3";
 
   resolveRoot = ''
@@ -41,7 +42,7 @@ let
     export GEPHI_IC_HOST="''${GEPHI_IC_HOST:-127.0.0.1}"
     export GEPHI_IC_PORT="''${GEPHI_IC_PORT:-3020}"
     export SSL_CERT_FILE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
-    export PATH="${pkgs.python3}/bin:${pkgs.gephi}/bin:${pkgs.curl}/bin:$PATH"
+    export PATH="${pkgs.python3}/bin:${nodejs}/bin:${pkgs.curl}/bin:$PATH"
   '';
 
   load = pkgs.writeShellScriptBin "gephi-ic-load" ''
@@ -59,7 +60,7 @@ let
   shell = pkgs.mkShell {
     packages = [
       pkgs.python3
-      pkgs.gephi
+      nodejs
       load
       serve
       pkgs.cacert
@@ -74,14 +75,15 @@ let
 
     shellHook = ''
       ${exportAppEnv}
-      echo "ISCAS'85 Gephi shell"
+      echo "ISCAS'85 circuit shell"
       echo "  Python: ${pythonBin}"
-      echo "  Gephi: ${pkgs.gephi}/bin/gephi"
       echo "  Repo root: $GEPHI_IC_ROOT"
       echo "  Database: $GEPHI_IC_DB"
+      echo "  GEXF: $GEPHI_IC_GEXF"
+      echo "  Node: ${nodejs}/bin/node"
       echo "  gephi-ic-load — build the SQLite database and GEXF files"
       echo "  gephi-ic-serve — circuit page on :3020"
-      echo "  gephi database/gexf/c17.gexf — open a netlist in Gephi"
+      echo "  Gephi Lite is built into vendor/gephi-lite and embedded by the page"
     '';
   };
 in

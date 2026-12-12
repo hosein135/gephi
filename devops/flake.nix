@@ -1,6 +1,6 @@
-# ISCAS'85 circuit explorer. Gephi comes from pkgs.gephi (NixOS 25.05).
+# ISCAS'85 circuit explorer. Python comes from nixpkgs (NixOS 25.05).
 {
-  description = "Gephi explorer for the ISCAS'85 integrated-circuit benchmarks";
+  description = "Browser explorer for the ISCAS'85 integrated-circuit benchmarks";
 
   # Package versions are pinned in ./.tack (tack). This flake has no inputs of
   # its own, so `nix flake update` cannot move nixpkgs.
@@ -40,7 +40,6 @@
         {
           inherit (app) load serve;
           default = app.serve;
-          gephi = pkgs.gephi;
         }
       );
     };
