@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
-# Clone Gephi Lite 1.1.2 and build it with this project's npm packages.
-# Node.js comes from the Nix shell. npm install at the repo root downloads
-# Gephi Lite's packages into ./node_modules.
+# Build the frontend in frontend/. Gephi Lite 1.1.2 is already in
+# frontend/packages. Node.js comes from the Nix shell. npm install at the
+# repo root downloads the frontend's Node packages into ./node_modules.
 set -euo pipefail
 
-TAG="@gephi/gephi-lite@1.1.2"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-DEST="${ROOT}/gephi-lite"
+DEST="${ROOT}/frontend"
 MARKER="${DEST}/packages/gephi-lite/build/index.html"
 LINK="${DEST}/node_modules"
 
-command -v git >/dev/null 2>&1 || { echo "git is required (Nix shell provides it)." >&2; exit 1; }
 command -v node >/dev/null 2>&1 || { echo "node is required (Nix shell provides it)." >&2; exit 1; }
 command -v npm >/dev/null 2>&1 || { echo "npm is required (Nix shell provides it)." >&2; exit 1; }
+
+if [ ! -f "${DEST}/packages/gephi-lite/package.json" ]; then
+    echo "frontend/packages/gephi-lite is missing. Gephi Lite is part of this frontend and is not cloned." >&2
+    exit 1
+fi
 
 node_bin="$(command -v node)"
 npm_bin="$(command -v npm)"
@@ -53,45 +56,33 @@ EOF
     npm() { "$interp" "$node_bin" "$npm_bin" "$@"; }
 fi
 
-if [ ! -f "${DEST}/package.json" ]; then
-    echo "Cloning ${TAG} ..."
-    rm -rf "${DEST}"
-    git clone --depth 1 --branch "${TAG}" https://github.com/gephi/gephi-lite.git "${DEST}"
-fi
-
-# Gephi Lite's own install would create a second node_modules. This project
-# installs those packages once, at the repo root. The link lets Gephi Lite's
-# build scripts, which look for gephi-lite/node_modules, see them.
-if [ -d "${LINK}" ] && [ ! -L "${LINK}" ]; then
-    echo "Removing the separate Gephi Lite node_modules ..."
+# Package scripts look for frontend/node_modules. The install itself is the
+# repo root node_modules, so the frontend link points there.
+if [ -e "${LINK}" ] && [ ! -L "${LINK}" ]; then
+    echo "Removing a separate frontend node_modules ..."
     rm -rf "${LINK}"
 fi
-rm -rf \
-    "${DEST}/packages/gephi-lite/node_modules" \
-    "${DEST}/packages/sdk/node_modules" \
-    "${DEST}/packages/broadcast/node_modules"
 if [ ! -L "${LINK}" ]; then
     ln -s ../node_modules "${LINK}"
 fi
 
 cd "${ROOT}"
-if [ ! -e "${ROOT}/node_modules/vite" ]; then
+if [ ! -e "${ROOT}/node_modules/vite" ] || [ ! -e "${ROOT}/node_modules/@babel/preset-env" ]; then
     if [ -f package-lock.json ]; then
         echo "Installing Node packages from package-lock.json ..."
-        npm ci
+        npm ci || npm install
     else
-        echo "Installing Node packages (Gephi Lite workspaces included) ..."
+        echo "Installing Node packages (frontend workspaces included) ..."
         npm install
     fi
 fi
 
 if [ -f "${MARKER}" ]; then
-    echo "Gephi Lite already built: ${MARKER}"
+    echo "Frontend already built: ${MARKER}"
     exit 0
 fi
 
-echo "Building Gephi Lite for /gephi-lite/ ..."
-node -e "const fs=require('fs'); const p='${DEST}/packages/gephi-lite/vite.config.mts'; const s=fs.readFileSync(p,'utf8'); if(!s.includes('sourcemap: false')) fs.writeFileSync(p, s.replace('sourcemap: true','sourcemap: false'));"
+echo "Building the frontend for /gephi-lite/ ..."
 export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=1400}"
 export BASE_URL=/gephi-lite/
 (
@@ -100,4 +91,4 @@ export BASE_URL=/gephi-lite/
 )
 npm run build --workspace=@gephi/gephi-lite
 test -f "${MARKER}"
-echo "Gephi Lite ready: ${MARKER}"
+echo "Frontend ready: ${MARKER}"

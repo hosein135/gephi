@@ -84,7 +84,7 @@ let
       echo "  gephi-ic-load — build the SQLite database and GEXF files"
       echo "  gephi-ic-serve — circuit page on :3020"
       echo "  npm install — Node packages for this project, including Gephi Lite"
-      echo "  Gephi Lite is embedded at /gephi-lite/ from gephi-lite/"
+      echo "  Frontend, including Gephi Lite, is in frontend/"
     '';
   };
 in

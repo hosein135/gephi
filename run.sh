@@ -49,7 +49,7 @@ ISCAS'85 circuit explorer — a local netlist page.
   ./run.sh --force-setup   rebuild the cached Nix env
 
 Packages come from devops/.tack (nixpkgs 25.05): python3 and nodejs.
-Gephi Lite's Node packages are installed by npm from this project's package.json.
+The frontend in frontend/ includes Gephi Lite. Its Node packages are installed by npm from this project's package.json.
 EOF
             exit 0 ;;
         --__launch)    DO_LAUNCH=true ;;
@@ -155,9 +155,9 @@ if [ "${PREP_ONLY}" = true ]; then
     exit 0
 fi
 
-step "Preparing Gephi Lite ..."
-sanitize_shell_file "${SCRIPT_DIR}/scripts/build-gephi-lite.sh"
-bash "${SCRIPT_DIR}/scripts/build-gephi-lite.sh"
+step "Building the frontend ..."
+sanitize_shell_file "${SCRIPT_DIR}/scripts/build-frontend.sh"
+bash "${SCRIPT_DIR}/scripts/build-frontend.sh"
 
 trap on_signal INT TERM
 trap shutdown_stack EXIT

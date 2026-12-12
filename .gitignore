@@ -2,4 +2,7 @@ database/iscas85.sqlite
 database/gexf/
 .gephi-nix-ready
 node_modules/
-gephi-lite/
+frontend/node_modules/
+frontend/packages/*/node_modules/
+frontend/packages/gephi-lite/build/
+frontend/packages/gephi-lite/src/assets/graphology-types.txt

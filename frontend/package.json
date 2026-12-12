@@ -1,0 +1,18 @@
+{
+  "name": "gephi-ic-frontend",
+  "private": true,
+  "description": "ISCAS'85 circuit page and Gephi Lite 1.1.2, built as one frontend.",
+  "license": "gpl-3.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  "preconstruct": {
+    "packages": [
+      "packages/sdk",
+      "packages/broadcast"
+    ],
+    "exports": {
+      "importConditionDefaultExport": "default"
+    }
+  }
+}

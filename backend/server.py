@@ -13,7 +13,7 @@ import iscas
 
 ROOT = Path(os.environ.get("GEPHI_IC_ROOT", Path(__file__).resolve().parents[1]))
 FRONTEND = ROOT / "frontend"
-LITE_BUILD = ROOT / "gephi-lite" / "packages" / "gephi-lite" / "build"
+LITE_BUILD = ROOT / "frontend" / "packages" / "gephi-lite" / "build"
 HOST = os.environ.get("GEPHI_IC_HOST", "127.0.0.1")
 PORT = int(os.environ.get("GEPHI_IC_PORT", "3020"))
 GEXF_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.gexf$")
@@ -94,9 +94,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if not index.is_file():
             message = (
-                "<!DOCTYPE html><html><body><p>Gephi Lite is not built yet. "
-                "From the project directory, run <code>bash run.sh</code>. "
-                "That clones https://github.com/gephi/gephi-lite and builds it.</p></body></html>"
+                "<!DOCTYPE html><html><body><p>The frontend is not built yet. "
+                "From the project directory, run <code>bash run.sh</code>.</p></body></html>"
             )
             self.send_bytes(503, message.encode("utf-8"), "text/html; charset=utf-8")
             return

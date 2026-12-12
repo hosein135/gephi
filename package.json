@@ -1,17 +1,21 @@
 {
   "name": "gephi-ic",
   "private": true,
-  "description": "ISCAS'85 explorer. npm install downloads this project's Node packages, including Gephi Lite.",
+  "description": "ISCAS'85 explorer. The frontend in frontend/ includes Gephi Lite. npm install downloads its Node packages.",
   "engines": {
     "node": ">=24"
   },
   "workspaces": [
-    "gephi-lite/packages/*"
+    "frontend/packages/*"
   ],
   "dependencies": {
     "pmtiles": "^4.5.0"
   },
   "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/preset-env": "^7.25.4",
+    "@babel/preset-react": "^7.24.7",
+    "@babel/preset-typescript": "^7.24.7",
     "@preconstruct/cli": "^2.8.10"
   },
   "allowScripts": {

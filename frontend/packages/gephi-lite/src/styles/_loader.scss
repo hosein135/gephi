@@ -1,0 +1,66 @@
+@use "sass:math";
+
+.loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: $zindex-tooltip + 1;
+  background-color: rgba(var(--gl-body-color-rgb), 0.25);
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.loader-fill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9;
+  background: rgba(var(--gl-body-bg-rgb), 0.5);
+}
+
+.z-over-loader {
+  z-index: 10;
+}
+
+.spinner-pause-icon {
+  position: relative;
+
+  // Mimicks icons size:
+  width: 1.125rem;
+  height: 1.125rem;
+
+  .spinner-border {
+    $spinner-size: 1.5rem;
+
+    width: $spinner-size;
+    height: $spinner-size;
+    border-width: 2px;
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: math.div(-$spinner-size, 2);
+    margin-left: math.div(-$spinner-size, 2);
+  }
+
+  .icon {
+    $icon-size: 0.9rem;
+
+    width: $icon-size;
+    height: $icon-size;
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: math.div(-$icon-size, 2);
+    margin-left: math.div(-$icon-size, 2);
+  }
+}
