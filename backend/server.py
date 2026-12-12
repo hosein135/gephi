@@ -13,7 +13,7 @@ import iscas
 
 ROOT = Path(os.environ.get("GEPHI_IC_ROOT", Path(__file__).resolve().parents[1]))
 FRONTEND = ROOT / "frontend"
-LITE_BUILD = ROOT / "vendor" / "gephi-lite" / "packages" / "gephi-lite" / "build"
+LITE_BUILD = ROOT / "gephi-lite" / "packages" / "gephi-lite" / "build"
 HOST = os.environ.get("GEPHI_IC_HOST", "127.0.0.1")
 PORT = int(os.environ.get("GEPHI_IC_PORT", "3020"))
 GEXF_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.gexf$")

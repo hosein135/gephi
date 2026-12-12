@@ -48,7 +48,8 @@ ISCAS'85 circuit explorer — a local netlist page.
   ./run.sh --prep-only     Nix env and the SQLite / GEXF database
   ./run.sh --force-setup   rebuild the cached Nix env
 
-Packages come from devops/.tack (nixpkgs 25.05): python3.
+Packages come from devops/.tack (nixpkgs 25.05): python3 and nodejs.
+Gephi Lite's Node packages are installed by npm from this project's package.json.
 EOF
             exit 0 ;;
         --__launch)    DO_LAUNCH=true ;;
@@ -108,7 +109,7 @@ enter_shell() {
     local extra=()
     [ "${FORCE_SETUP}" = true ] && extra+=(--force-setup)
     [ "${PREP_ONLY}" = true ] && extra+=(--prep-only)
-    step "Opening the Nix shell (python3) ..."
+    step "Opening the Nix shell (python3, nodejs) ..."
     exec nix develop "${FLAKE_DIR}" --accept-flake-config --command \
         bash "${SCRIPT_DIR}/run.sh" --__launch "${extra[@]}"
 }

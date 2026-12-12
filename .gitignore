@@ -1,4 +1,5 @@
 database/iscas85.sqlite
 database/gexf/
 .gephi-nix-ready
-vendor/
+node_modules/
+gephi-lite/

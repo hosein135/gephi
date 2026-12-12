@@ -83,7 +83,8 @@ let
       echo "  Node: ${nodejs}/bin/node"
       echo "  gephi-ic-load — build the SQLite database and GEXF files"
       echo "  gephi-ic-serve — circuit page on :3020"
-      echo "  Gephi Lite is built into vendor/gephi-lite and embedded by the page"
+      echo "  npm install — Node packages for this project, including Gephi Lite"
+      echo "  Gephi Lite is embedded at /gephi-lite/ from gephi-lite/"
     '';
   };
 in

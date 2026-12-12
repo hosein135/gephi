@@ -1,0 +1,23 @@
+{
+  "name": "gephi-ic",
+  "private": true,
+  "description": "ISCAS'85 explorer. npm install downloads this project's Node packages, including Gephi Lite.",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "gephi-lite/packages/*"
+  ],
+  "dependencies": {
+    "pmtiles": "^4.5.0"
+  },
+  "devDependencies": {
+    "@preconstruct/cli": "^2.8.10"
+  },
+  "allowScripts": {
+    "@swc/core": true,
+    "esbuild": true,
+    "msw": true,
+    "nx": true
+  }
+}
